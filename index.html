@@ -86,6 +86,9 @@ button.btn,.btn{border:0;border-radius:12px;background:var(--soft);font-weight:8
 .logo svg{width:34px;height:34px;flex:none}
 .savebtn{all:unset;cursor:pointer;font-size:.8rem}.savebtn:focus-visible{outline:2px solid var(--accent)}
 .whochip{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:20px;padding:3px 12px 3px 3px;font-weight:800}
+.gear{all:unset;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--panel);color:var(--ink)}
+.gear svg{width:22px;height:22px}.gear:focus-visible{outline:2px solid var(--accent)}
+.gear[aria-current=true]{background:var(--accent);color:var(--accent-ink)}
 .whochip:focus-visible{outline:2px solid var(--accent)}
 .ava{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:800 .9rem var(--display);color:var(--ink);flex:none}
 .ava.big{width:44px;height:44px;font-size:1.2rem}
@@ -199,6 +202,8 @@ ul.sum li span:first-of-type{flex:1;min-width:0}
 .lrow.done .lcode{color:var(--good)}.lrow.next .lcode{color:var(--accent)}
 .lname{font-weight:700}
 .lmeta{font-size:.84rem;color:var(--muted)}
+.lact{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+@media (max-width:520px){.lact{flex-direction:row;flex-wrap:wrap}}
 .lrow details{grid-column:2/-1;border-top:0;padding-top:2px}
 .recent{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .rcard{all:unset;cursor:pointer;flex:0 0 auto;display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 14px;max-width:260px}
@@ -222,7 +227,7 @@ ul.sum li span:first-of-type{flex:1;min-width:0}
 </style>
 
 <div class="wrap">
-  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="var(--soft)"/><path d="M32 12c12 0 21 5 21 13 0 10-12 24-21 29-9-5-21-19-21-29 0-8 9-13 21-13z" fill="var(--accent)"/><path d="M47 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--ink)"/></svg><b>Riff Hunter</b></div><div class="row" style="gap:10px"><span class="save" id="save" aria-live="polite"></span><span id="brandWho"></span></div></div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="var(--soft)"/><path d="M32 12c12 0 21 5 21 13 0 10-12 24-21 29-9-5-21-19-21-29 0-8 9-13 21-13z" fill="var(--accent)"/><path d="M47 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--ink)"/></svg><b>Riff Hunter</b></div><div class="row" style="gap:10px"><span class="save" id="save" aria-live="polite"></span><span id="brandWho"></span><button type="button" class="gear" data-a="tab" data-k="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div></div>
   <div id="neck"></div>
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="stack"></main>
@@ -434,9 +439,9 @@ window.APP={S,T,RIFFS,CH};
 
 /* ---------- state ---------- */
 /* ---------- storage: players, device copy, and sync (Claude account inside Claude, private GitHub Gist when installed) ---------- */
-const APP='Riff Hunter',VERSION='1.0.0';
+const APP='Riff Hunter',VERSION='1.0.1';
 const LSD='riffhunter.data.v2',LSG='riffhunter.sync.v1',LSME='riffhunter.player.v1',LEGACY='fretline-v1',GFILE='riff-hunter.json',LEGACY_ID='p-first';
-const CHANGES=[['1.0.0','13 Nov 2026',['Renamed from Fretline to Riff Hunter, in the Hunter look','Players: each person gets their own progress, tests, tempos and songs','Installable: put it on GitHub Pages, install it on a phone or laptop, and it works offline','Share between devices through a private GitHub Gist, with a setup link','Backup: copy and paste, or save and load a file']],
+const CHANGES=[['1.0.1','14 Nov 2026',['Settings button always visible at the top','Make next up: choose which lesson comes next, and lessons carry on in order from there','Redos no longer change which lesson is next']],['1.0.0','13 Nov 2026',['Renamed from Fretline to Riff Hunter, in the Hunter look','Players: each person gets their own progress, tests, tempos and songs','Installable: put it on GitHub Pages, install it on a phone or laptop, and it works offline','Share between devices through a private GitHub Gist, with a setup link','Backup: copy and paste, or save and load a file']],
  ['0.7','8 Nov 2026',['Play along: 12 songs with a backing band and a tempo ladder','Chord chart with tap-to-hear']],
  ['0.5','7 Nov 2026',['Lessons list, smoother block changes, tab samples, muting diagram, test countdown']]];
 const blank=()=>({stage:0,log:[],bpm:{},tests:{},own:{},songs:{},short:false,updated:0,del:[]});
@@ -456,7 +461,7 @@ function mergeProg(a,b){a=a||blank();b=b||blank();const newer=(b.updated||0)>(a.
   [...((older.tests||{})[id]||[]),...((newer.tests||{})[id]||[])].forEach(e=>{const k=tkey(e);if(!Dl.has(k)&&!m.has(k))m.set(k,e)});
   const arr=[...m.values()].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);if(arr.length)tests[id]=arr});
  const songs=Object.assign({},older.songs,newer.songs);Object.keys(songs).forEach(k=>{const o=(older.songs||{})[k]||{},n=(newer.songs||{})[k]||{};songs[k]=Object.assign({},o,n,{best:Math.max(o.best||0,n.best||0),runs:Math.max(o.runs||0,n.runs||0)})});
- return {songs,stage:newer.stage||0,short:!!newer.short,bpm:Object.assign({},older.bpm,newer.bpm),own:Object.assign({},older.own,newer.own),log,tests,del,updated:Math.max(a.updated||0,b.updated||0)}}
+ return {songs,next:newer.next||null,stage:newer.stage||0,short:!!newer.short,bpm:Object.assign({},older.bpm,newer.bpm),own:Object.assign({},older.own,newer.own),log,tests,del,updated:Math.max(a.updated||0,b.updated||0)}}
 function mergeAll(a,b){const o={v:2,players:{},prog:{}};a=a||{};b=b||{};
  new Set([...Object.keys(a.players||{}),...Object.keys(b.players||{})]).forEach(id=>{const x=(a.players||{})[id],y=(b.players||{})[id];o.players[id]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)});
  new Set([...Object.keys(a.prog||{}),...Object.keys(b.prog||{})]).forEach(id=>{const x=(a.prog||{})[id],y=(b.prog||{})[id];o.prog[id]=x&&y?mergeProg(x,y):(x||y)});return o}
@@ -611,9 +616,8 @@ const code=(s,v)=>`${s+1}${'ABC'[v]}`;
 const lessonCount=(s,v)=>st.log.filter(l=>l.s===s&&l.v===v).length;
 const lessonLast=(s,v)=>{let d=null;st.log.forEach(l=>{if(l.s===s&&l.v===v&&(!d||l.d>d))d=l.d});return d};
 const niceDate=d=>{try{return new Date(d+'T00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}catch(e){return d}};
-function nextVariant(s){const n=S[s].v.length,c=[...Array(n)].map((_,v)=>lessonCount(s,v));
- const lastE=[...st.log].reverse().find(l=>l.s===s&&l.v!=null);const start=lastE?(lastE.v+1)%n:0;let b=start;
- for(let k=0;k<n;k++){const v=(start+k)%n;if(c[v]<c[b])b=v}return b}
+function nextVariant(s){const n=S[s].v.length;if(st.next&&st.next.s===s&&st.next.v<n)return st.next.v;
+ const lastE=[...st.log].reverse().find(l=>l.s===s&&l.v!=null&&!l.r);return lastE?(lastE.v+1)%n:0}
 function lessonText(s,v){return [code(s,v),LN[s][v],S[s].name,...S[s].v[v].flatMap(([,b])=>[b.title,...(b.chords||[]),b.riffId?riffById(b.riffId).name:'',b.pattern||''])].join(' ').toLowerCase()}
 
 /* ---------- session runner ---------- */
@@ -648,7 +652,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${pad(s%60)
 const blen=x=>Number.isInteger(x.mins)?x.mins+' min':fmt(x.secs);
 function finish(note){const was=code(run.s,run.v);
  st.log.push(Object.assign({d:today(),m:Math.round(run.blocks.reduce((a,b)=>a+b.mins,0)),s:run.s,v:run.v,note:note||'',id:uid()},run.replay?{r:1}:{}));
- commit();rebuildRun();flash=`Lesson ${was} saved. Next time: lesson ${code(run.s,run.v)}, ${LN[run.s][run.v]}.`;view='today';render();window.scrollTo(0,0)}
+ if(!run.replay)st.next=null;commit();rebuildRun();flash=`Lesson ${was} saved. Next time: lesson ${code(run.s,run.v)}, ${LN[run.s][run.v]}.`;view='today';render();window.scrollTo(0,0)}
 let flash='';
 
 /* ---------- views ---------- */
@@ -704,7 +708,7 @@ function renderToday(){if(view!=='today')return;const s=S[run.s],b=run.cur,cs=S[
  let html=askCard();if(flash){html+=`<div class="panel small" role="status"><b>${esc(flash)}</b></div>`;flash=''}
  const eb=run.replay?`Redoing lesson ${c} · stage ${run.s+1}: ${s.name}`:`Lesson ${c} · stage ${run.s+1} of ${S.length}: ${s.name}`;
  html+=`<div class="row between" style="align-items:flex-end"><div style="min-width:0;flex:1 1 260px"><div class="eyebrow">${esc(eb)}</div><h1>${esc(LN[run.s][run.v])}</h1></div>
-  <div class="row">${run.replay?`<button class="btn" type="button" data-a="back">Back to lesson ${code(st.stage,nextVariant(st.stage))}</button>`:''}<button class="btn" type="button" data-a="short" aria-pressed="${st.short}" ${run.started?'disabled title="Change length before you start"':''}>${st.short?'10 min':'20 min'} version</button></div></div>
+  <div class="row">${!run.replay&&!run.started?`<button class="btn" type="button" data-a="pickNext">Choose a different lesson</button>`:''}${run.replay?`<button class="btn" type="button" data-a="back">Back to lesson ${code(st.stage,nextVariant(st.stage))}</button>`:''}<button class="btn" type="button" data-a="short" aria-pressed="${st.short}" ${run.started?'disabled title="Change length before you start"':''}>${st.short?'10 min':'20 min'} version</button></div></div>
   <p class="muted" style="max-width:65ch">${times?`Done ${times} time${times>1?'s':''}, last on ${esc(niceDate(lessonLast(run.s,run.v)))}. `:''}${esc(s.goal)}</p>`;
  html+=`<details ${!run.replay&&n===0&&!run.started?'open':''}><summary>New in stage ${run.s+1}</summary><div>${s.learn.map(x=>x.t?`<h3>${esc(x.t)}</h3>`:`<p style="max-width:65ch">${esc(x.p)}</p>`).join('')}</div></details>`;
  html+=`<div class="seg" role="group" aria-label="Session blocks. Tap one to jump to it.">${seg}</div>`;
@@ -735,7 +739,7 @@ function renderToday(){if(view!=='today')return;const s=S[run.s],b=run.cur,cs=S[
 let lq='',lf='all';
 function lessonBlocks(s,v){return S[s].v[v].map(([m,d])=>{const b=Object.assign({},d,{mins:m,secs:m*60});if(b.riffId)b._riff=riffById(b.riffId);return b})}
 function renderLessons(){const recent=[];[...st.log].reverse().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).forEach(l=>{if(l.v==null||!S[l.s]||!S[l.s].v[l.v])return;if(!recent.some(r=>r.s===l.s&&r.v===l.v))recent.push(l)});
- let h=`<div><h1>Lessons</h1><p class="muted" style="max-width:65ch;margin-top:6px">All 30 lessons, three per stage. Redoing one doesn't change your place in the plan, and it still counts as a day played.</p></div>`;
+ let h=`<div><h1>Lessons</h1><p class="muted" style="max-width:65ch;margin-top:6px">All 30 lessons, three per stage. <b>Make next up</b> picks the lesson Today gives you next; after it, lessons carry on in order. <b>Redo</b> plays one without changing your place, and still counts as a day played.</p></div>`;
  if(recent.length)h+=`<section class="stack" style="gap:8px"><h2>Recently done</h2><div class="recent">${recent.slice(0,6).map(l=>`<button type="button" class="rcard" data-a="play" data-s="${l.s}" data-v="${l.v}"><span class="lcode">${code(l.s,l.v)}</span><span><b>${esc(LN[l.s][l.v])}</b><br><span class="lmeta">${esc(niceDate(l.d))} · tap to redo</span></span></button>`).join('')}</div></section>`;
  h+=`<div class="lsearch"><input id="lq" type="search" value="${esc(lq)}" placeholder="Search a chord, skill or riff: G, palm mute, Night Shift" aria-label="Search lessons" autocomplete="off"><div class="filt" role="group" aria-label="Show lessons">${[['all','All'],['done','Done'],['todo','Not done yet']].map(([k,l])=>`<button type="button" data-a="filt" data-f="${k}" aria-pressed="${lf===k}">${l}</button>`).join('')}</div></div><div id="llist" class="stack" style="gap:26px"></div>`;
  document.getElementById('view').innerHTML=h;renderLessonList()}
@@ -745,7 +749,7 @@ function renderLessonList(){const box=document.getElementById('llist');if(!box)r
    rows+=`<div class="lrow ${c?'done':''} ${isNext?'next':''}"><div class="lcode">${code(i,v)}</div><div class="stack" style="gap:3px"><div class="row" style="gap:6px"><span class="lname">${esc(LN[i][v])}</span>${isNext?'<span class="pill now">Next up</span>':''}${isCur?'<span class="pill now">In progress</span>':''}</div>
    <div class="lmeta">${c?`Done ${c} time${c>1?'s':''} · last ${esc(niceDate(lessonLast(i,v)))}`:'Not done yet'}</div>
    <div class="lmeta">${s.v[v].filter(([,b])=>b.key!=='tune').map(([m,b])=>`${m} min ${esc(b.title)}`).join(' · ')}</div></div>
-   <div class="lact"><button class="btn ${isNext?'primary':''}" type="button" data-a="play" data-s="${i}" data-v="${v}">${isCur?'Open':c?'Redo':'Start'}</button></div>
+   <div class="lact"><button class="btn ${isNext?'primary':''}" type="button" data-a="play" data-s="${i}" data-v="${v}">${isCur?'Open':isNext?'Start':c?'Redo':'Start'}</button>${isNext?'':`<button class="btn" type="button" data-a="setnext" data-s="${i}" data-v="${v}">Make next up</button>`}</div>
    <details data-l="${i}-${v}"><summary class="small">Show all steps</summary><div></div></details></div>`});
   if(rows)h+=`<section class="lstage" id="ls${i}"><div class="lstage-h"><h2>Stage ${i+1}</h2><span class="muted">${esc(s.name)}</span>${i===st.stage?'<span class="pill now">Your stage</span>':stageDone(i)?'<span class="pill good">Done</span>':i>st.stage?'<span class="pill todo">Ahead</span>':''}</div>${rows}</section>`});
  box.innerHTML=h||`<p class="empty">No lessons match. Try a chord name like G, or a skill like strum.</p>`}
@@ -973,7 +977,7 @@ function renderSong(song){if(BD.id!==song.id){bStop();Object.assign(BD,{id:song.
 let showWho=false,confirmRm=null,pasteOpen=false;
 const PCOL=['--pc0','--pc1','--pc2','--pc3','--pc4','--pc5'];
 const avatar=(p,big)=>`<span class="ava${big?' big':''}" style="background:var(${PCOL[(p.c||0)%6]})" aria-hidden="true">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
-function renderBrand(){const b=document.getElementById('brandWho');if(!b)return;const p=me&&D.players[me];
+function renderBrand(){const gq=document.querySelector('.gear');if(gq)gq.setAttribute('aria-current',view==='settings');const b=document.getElementById('brandWho');if(!b)return;const p=me&&D.players[me];
  b.innerHTML=p?`<button type="button" class="whochip" data-a="who" aria-label="Playing as ${esc(p.name)}. Switch player">${avatar(p)}<span>${esc(p.name)}</span><span aria-hidden="true">▾</span></button>`:''}
 function renderWho(){const ps=players();let h='';
  if(!ps.length&&syncState==='connecting'){document.getElementById('view').innerHTML=`<section class="panel hero"><h1>Riff Hunter</h1><p class="muted">Loading your players…</p></section>`;return}
@@ -1065,10 +1069,13 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if
  if(a==='short'){if(run.started)return;st.short=!st.short;commit();rebuildRun(run.replay?run.s:null,run.replay?run.v:null);renderToday()}
  if(a==='back'){if(!confirmLeave(el))return;rebuildRun();render();window.scrollTo(0,0)}
  if(a==='play'){const s=+el.dataset.s,v=+el.dataset.v;if(curActive()&&s===run.s&&v===run.v){view='today';render();showPanel();return}if(!confirmLeave(el,'Tap again to switch lessons'))return;openLesson(s,v)}
+ if(a==='pickNext'){view='lessons';lq='';lf='all';render();const t=document.getElementById('ls'+st.stage);t&&t.scrollIntoView({block:'start'});toast2('Tap Make next up on the lesson you want.')}
+ if(a==='setnext'){const s2=+el.dataset.s,v2=+el.dataset.v;if(s2!==st.stage&&!el.dataset.ok){el.dataset.ok=1;el.textContent=`Tap again: move to stage ${s2+1}`;return}
+  if(s2!==st.stage)st.stage=s2;st.next={s:s2,v:v2};commit();if(!curActive())rebuildRun();renderNav();renderLessonList();toast2(`Lesson ${code(s2,v2)} is next up${curActive()?', after the session you’re in':''}. Lessons carry on in order from there.`)}
  if(a==='filt'){lf=el.dataset.f;document.querySelectorAll('.filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lf));renderLessonList()}
  if(a==='next'){st.stage=Math.min(S.length-1,st.stage+1);commit();rebuildRun();render();window.scrollTo(0,0)}
  if(a==='jump'){if(!el.dataset.ok){el.dataset.ok=1;el.textContent=`Tap again: make stage ${+el.dataset.i+1} your stage`;return}st.stage=+el.dataset.i;commit();openLesson()}
- if(a==='logmanual'){st.log.push(Object.assign({d:today(),m:st.short?10:20,s:run.s,v:run.v,note:'',id:uid()},run.replay?{r:1}:{}));commit();const was=code(run.s,run.v);rebuildRun();flash=`Logged lesson ${was} for today.`;render()}
+ if(a==='logmanual'){st.log.push(Object.assign({d:today(),m:st.short?10:20,s:run.s,v:run.v,note:'',id:uid()},run.replay?{r:1}:{}));if(!run.replay)st.next=null;commit();const was=code(run.s,run.v);rebuildRun();flash=`Logged lesson ${was} for today.`;render()}
  if(a==='setm'){setBpm(+el.dataset.v)}
  if(a==='tdel'){const id=el.dataset.id,arr=st.tests[id]||[];const e=arr.pop();if(e){st.del.push(tkey(e));if(!arr.length)delete st.tests[id];commit();tmsg={};tmsg[id]=`Removed ${e.v} from ${niceDate(e.d)}.`;renderNav();renderTests()}}
  if(a==='song'){playSel=el.dataset.id;render();window.scrollTo(0,0)}
