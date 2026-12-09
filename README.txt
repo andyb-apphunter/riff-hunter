@@ -1,4 +1,4 @@
-RIFF HUNTER 1.0.1
+RIFF HUNTER 1.1.0
 ==================
 
 Riff Hunter is an installable web app, set up like Dust Hunter and Habit Hunter.

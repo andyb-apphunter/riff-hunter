@@ -18,6 +18,7 @@
 <title>Riff Hunter</title>
 </head>
 <body>
+<meta name="claude:search" content="Riff Hunter is a guitar practice app for learning electric guitar in about 20-minute sessions. Players work through timed lessons with chord diagrams and tab, practise riffs and beginner song tabs against a built-in metronome, and play along with a generated backing band. It looks like a soft pastel app with a guitar-neck progress bar and a metronome docked at the bottom.">
 <style>
 /* Layout concept: Riff Hunter joins the Hunter family (soft pastel cards, Nunito, rounded controls) in a warm coral; the ten stages sit on a guitar neck and the metronome docks at the bottom like a pedal. */
 :root{
@@ -261,7 +262,7 @@ const CH={
  G:['320003','21xxx3'],C:['x32010','x32x1x'],
  A7:['x02020','xx2x3x'],D7:['xx0212','xxx213'],E7:['020100','x2x1xx'],
  Fmaj7:['xx3210','xx321x'],Fmini:['xx3211','xx3211'],
- E5:['02xxxx','x1xxxx'],A5:['x02xxx','xx1xxx'],'G5 (root on low E)':['355xxx','134xxx'],'C5 (root on A)':['x355xx','x134xx'],
+ E5:['02xxxx','x1xxxx'],A5:['x02xxx','xx1xxx'],'G5 (root on low E)':['355xxx','134xxx'],'C5 (root on A)':['x355xx','x134xx'],B5:['x244xx','x134xx'],
  'F barre':['133211','134211'],'Fm barre':['133111','134111'],
  'Bb barre':['x13331','x12341'],'Bbm barre':['x13321','x13421'],
  'Bm barre':['x24432','x13421'],'B barre':['x24442','x12341'],
@@ -439,9 +440,9 @@ window.APP={S,T,RIFFS,CH};
 
 /* ---------- state ---------- */
 /* ---------- storage: players, device copy, and sync (Claude account inside Claude, private GitHub Gist when installed) ---------- */
-const APP='Riff Hunter',VERSION='1.0.1';
+const APP='Riff Hunter',VERSION='1.1.0';
 const LSD='riffhunter.data.v2',LSG='riffhunter.sync.v1',LSME='riffhunter.player.v1',LEGACY='fretline-v1',GFILE='riff-hunter.json',LEGACY_ID='p-first';
-const CHANGES=[['1.0.1','14 Nov 2026',['Settings button always visible at the top','Make next up: choose which lesson comes next, and lessons carry on in order from there','Redos no longer change which lesson is next']],['1.0.0','13 Nov 2026',['Renamed from Fretline to Riff Hunter, in the Hunter look','Players: each person gets their own progress, tests, tempos and songs','Installable: put it on GitHub Pages, install it on a phone or laptop, and it works offline','Share between devices through a private GitHub Gist, with a setup link','Backup: copy and paste, or save and load a file']],
+const CHANGES=[['1.1.0','9 Dec 2026',['Tabs page: practise songs against the metronome, with your tempo saved for each one','First beginner tab: Welcome to Paradise (Green Day), also added to Play along','Add your own tabs and track your tempo on them']],['1.0.1','14 Nov 2026',['Settings button always visible at the top','Make next up: choose which lesson comes next, and lessons carry on in order from there','Redos no longer change which lesson is next']],['1.0.0','13 Nov 2026',['Renamed from Fretline to Riff Hunter, in the Hunter look','Players: each person gets their own progress, tests, tempos and songs','Installable: put it on GitHub Pages, install it on a phone or laptop, and it works offline','Share between devices through a private GitHub Gist, with a setup link','Backup: copy and paste, or save and load a file']],
  ['0.7','8 Nov 2026',['Play along: 12 songs with a backing band and a tempo ladder','Chord chart with tap-to-hear']],
  ['0.5','7 Nov 2026',['Lessons list, smoother block changes, tab samples, muting diagram, test countdown']]];
 const blank=()=>({stage:0,log:[],bpm:{},tests:{},own:{},songs:{},short:false,updated:0,del:[]});
@@ -461,7 +462,9 @@ function mergeProg(a,b){a=a||blank();b=b||blank();const newer=(b.updated||0)>(a.
   [...((older.tests||{})[id]||[]),...((newer.tests||{})[id]||[])].forEach(e=>{const k=tkey(e);if(!Dl.has(k)&&!m.has(k))m.set(k,e)});
   const arr=[...m.values()].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);if(arr.length)tests[id]=arr});
  const songs=Object.assign({},older.songs,newer.songs);Object.keys(songs).forEach(k=>{const o=(older.songs||{})[k]||{},n=(newer.songs||{})[k]||{};songs[k]=Object.assign({},o,n,{best:Math.max(o.best||0,n.best||0),runs:Math.max(o.runs||0,n.runs||0)})});
- return {songs,next:newer.next||null,stage:newer.stage||0,short:!!newer.short,bpm:Object.assign({},older.bpm,newer.bpm),own:Object.assign({},older.own,newer.own),log,tests,del,updated:Math.max(a.updated||0,b.updated||0)}}
+ const tabp=Object.assign({},older.tabp,newer.tabp);Object.keys(tabp).forEach(k=>{const o=(older.tabp||{})[k]||{},n=(newer.tabp||{})[k]||{};tabp[k]=Object.assign({},o,n,{best:Math.max(o.best||0,n.best||0),runs:Math.max(o.runs||0,n.runs||0)})});
+ const mytabs={};[a.mytabs||{},b.mytabs||{}].forEach(m=>Object.values(m).forEach(x=>{if(x&&(!mytabs[x.id]||(x.u||0)>(mytabs[x.id].u||0)))mytabs[x.id]=x}));
+ return {tabp,mytabs,songs,next:newer.next||null,stage:newer.stage||0,short:!!newer.short,bpm:Object.assign({},older.bpm,newer.bpm),own:Object.assign({},older.own,newer.own),log,tests,del,updated:Math.max(a.updated||0,b.updated||0)}}
 function mergeAll(a,b){const o={v:2,players:{},prog:{}};a=a||{};b=b||{};
  new Set([...Object.keys(a.players||{}),...Object.keys(b.players||{})]).forEach(id=>{const x=(a.players||{})[id],y=(b.players||{})[id];o.players[id]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)});
  new Set([...Object.keys(a.prog||{}),...Object.keys(b.prog||{})]).forEach(id=>{const x=(a.prog||{})[id],y=(b.prog||{})[id];o.prog[id]=x&&y?mergeProg(x,y):(x||y)});return o}
@@ -657,7 +660,7 @@ let flash='';
 
 /* ---------- views ---------- */
 let view='today',logSel=null;
-const TABS=[['today','Today'],['chords','Chords'],['lessons','Lessons'],['play','Play along'],['path','The plan'],['riffs','Riffs'],['tests','Tests'],['log','Days played'],['why','Why this order'],['settings','Settings']];
+const TABS=[['today','Today'],['chords','Chords'],['lessons','Lessons'],['play','Play along'],['tabs','Tabs'],['path','The plan'],['riffs','Riffs'],['tests','Tests'],['log','Days played'],['why','Why this order'],['settings','Settings']];
 function neckSVG(){const n=10,W=880,H=112;const L=W*1.55;let x=[0];for(let i=1;i<=n;i++)x.push(L*(1-Math.pow(2,-i/12)));const k=(W-6)/x[n];x=x.map(v=>v*k+6);
  let s=`<rect width="${W}" height="${H}" fill="var(--wood)"/><rect x="0" width="6" height="${H}" fill="var(--inlay)"/>`;
  for(let i=0;i<n;i++){const a=x[i],b=x[i+1],mid=(a+b)/2,cur=i===st.stage,done=stageDone(i);
@@ -840,6 +843,10 @@ function renderChords(){let h=`<div><h1>Chord chart</h1><p class="muted" style="
  document.getElementById('view').innerHTML=h}
 /* ---------- play along: song charts (chords and structure only) ---------- */
 const SONGS=[
+ {id:'paradise',t:'Welcome to Paradise',a:'Green Day',stage:2,key:'E (recording tuned half a step down)',capo:0,bpm:180,feel:'punk',strum:'D D D D D D D D',map:{G5:'G5 (root on low E)',C5:'C5 (root on A)'},
+  tip:'All down-picks on power chords, palm-muted in the riff and verses and ringing in the chorus. The written-out beginner tab is on the Tabs page. To match the recording, tune every string down half a step.',
+  sec:{Intro:{b:'E5 | E5 | D5 | A5',x:4},Verse:{b:'E5 | D5 | E5 | E5 | E5 | D5 | G5 A5 | B5'},'Into chorus':{b:'A5 | C5 | E5 | B5'},Riff:{b:'E5 | E5 | D5 | A5',x:2},Chorus:{b:'E5 | G5 | A5 | C5 | E5 | G5 | B5 | B5',x:2},Outro:{b:'E5 | E5 | D5 | A5',x:4}},
+  order:['Intro','Verse','Into chorus','Riff','Verse','Into chorus','Chorus','Riff','Verse','Into chorus','Chorus','Outro']},
  {id:'wildthing',t:'Wild Thing',a:'The Troggs',stage:0,key:'A',capo:0,bpm:102,feel:'rock',strum:'D . D . D U D U',
   tip:'Big, loose strums. The chorus changes chord every two beats, so keep your eyes one chord ahead.',
   sec:{Intro:{b:'A D | E | A D | E'},Verse:{b:'A | A | A | A | A | A | A | A'},Tag:{b:'A D | E D | A D | E D'},
@@ -1049,13 +1056,86 @@ function settingsClick(a,el){
  if(a==='bsave'){saveFile();return true}
  if(a==='bload'){document.getElementById('bfile').click();return true}
  return false}
-function render(){renderNav();renderBrand();if(showWho||(!me&&view!=='settings')){renderWho();return}({today:renderToday,chords:renderChords,lessons:renderLessons,play:renderPlay,settings:renderSettings,path:renderPath,riffs:renderRiffs,tests:renderTests,log:renderLog,why:renderWhy})[view]()}
+/* ---------- Tabs: beginner arrangements written from each song's chords, plus tabs the player adds themselves ---------- */
+const TABLIB=[
+ {id:'paradise',t:'Welcome to Paradise',a:'Green Day',level:'Beginner',bpm:180,start:90,song:'paradise',
+  tuning:'Standard tuning works for practice and for the band in Play along. The recording is tuned half a step down, so tune every string down a semitone (E♭ A♭ D♭ G♭ B♭ E♭) to play along with the original.',
+  how:['Every note is a down-pick, two per click. Keep the wrist loose and the strokes small.',
+   'PM means palm mute: rest the side of your picking hand on the strings by the bridge. Lift it off for the chorus so the chords ring out.',
+   'Every chord is a power chord, shown in the boxes below. For G5, C5 and B5, your 1st finger plays the lowest note and your 3rd and 4th fingers the two above it. E5, A5 and D5 start on an open string. Only hit the strings in the shape.',
+   'Learn one section at a time with its Play sample, then join them in the song order.'],
+  sec:{Riff:{b:'E5 | E5 | D5 | A5',pm:1},Verse:{b:'E5 | D5 | E5 | E5 | E5 | D5 | G5 A5 | B5',pm:1},
+   'Into chorus':{b:'A5 | C5 | E5 | B5'},Chorus:{b:'E5 | G5 | A5 | C5 | E5 | G5 | B5 | B5'}},
+  order:[['Riff',4],['Verse',1],['Into chorus',1],['Riff',2],['Verse',1],['Into chorus',1],['Chorus',2],['Riff',2],['Verse',1],['Into chorus',1],['Chorus',2],['Riff',4]],
+  note:'A simplified version built from the song’s chord progression, with a steady down-picked rhythm. It isn’t a note-for-note transcription of the recording’s guitar part, and the section lengths are approximate.'}
+];
+const BEG={E5:'6:0+5:2',A5:'5:0+4:2',D5:'4:0+3:2+2:3',G5:'6:3+5:5+4:5',C5:'5:3+4:5+3:5',B5:'5:2+4:4+3:4',F5:'6:1+5:3+4:3'};
+function begBar(cell,pm){const ch=cell.trim().split(/\s+/),per=8/ch.length,out=[];ch.forEach(c=>{for(let i=0;i<per;i++)out.push((pm?'m':'')+(BEG[c]||'.'))});return out.join(' ')}
+function begSection(sec){const cells=sec.b.split('|').map(x=>x.trim());return {bars:cells.map(c=>begBar(c,sec.pm)),labels:cells}}
+const tabById=id=>TABLIB.find(x=>x.id===id)||(st.mytabs&&st.mytabs[id]&&!st.mytabs[id].del?st.mytabs[id]:null);
+const myTabs=()=>Object.values(st.mytabs||{}).filter(x=>x&&!x.del).sort((a,b)=>(a.created||0)-(b.created||0));
+function tstate(t){const s=(st.tabp||{})[t.id]||{};return {bpm:s.bpm||t.start||Math.max(40,Math.round((t.bpm||100)/2)),best:s.best||0,runs:s.runs||0}}
+function setT(id,o){st.tabp=st.tabp||{};st.tabp[id]=Object.assign({},(st.tabp||{})[id],o);commit()}
+let tabSel=null,tabForm=null,tabConfirm=null;
+function renderTabs(){const t=tabSel&&tabById(tabSel);if(t)return renderTab(t);if(tabForm)return renderTabForm();
+ const card=(t,mine)=>{const s=tstate(t),pct=t.bpm?Math.min(100,Math.round(s.bpm/t.bpm*100)):0;
+  return `<button type="button" class="songrow" data-a="tabopen" data-id="${esc(t.id)}"><span class="stack" style="gap:2px;min-width:0"><b>${esc(t.t)}</b><span class="lmeta">${esc(t.a||'')}${t.a?' · ':''}${mine?'Your tab':esc(t.level)}${t.bpm?` · song tempo ${t.bpm} BPM`:''}</span></span>
+  <span class="sprog"><span class="lmeta">Now ${s.bpm} BPM${s.best?` · best ${s.best}`:''}</span>${t.bpm?`<span class="pbar"><i style="width:${pct}%"></i></span>`:''}</span></button>`};
+ let h=`<div><h1>Tabs</h1><p class="muted" style="max-width:65ch;margin-top:6px">Songs to practise against the metronome. Start slow, and every time you play it cleanly three times in a row, go up 4 BPM. Your tempo is saved for each tab.</p></div>
+ <section class="lstage"><div class="lstage-h"><h2>Beginner versions</h2></div>${TABLIB.map(x=>card(x,false)).join('')}</section>
+ <section class="lstage"><div class="lstage-h"><h2>Your tabs</h2></div>${myTabs().map(x=>card(x,true)).join('')||'<p class="small muted" style="padding:10px 0">Tabs you add from your own books or sites appear here.</p>'}
+ <div style="padding-top:12px"><button class="btn primary" type="button" data-a="tabnew">+ Add a tab</button></div></section>`;
+ document.getElementById('view').innerHTML=h}
+function tempoPanel(t){const s=tstate(t);
+ return `<section class="panel" id="tpanel"><div class="row between"><div><div class="eyebrow">Your tempo</div><div class="tempo"><b>${s.bpm}</b><span class="lmeta">BPM${t.bpm?` of ${t.bpm}`:''}${s.best?` · best clean ${s.best}`:''}</span></div></div>
+  <button class="btn primary bigbtn" type="button" data-a="tabclick">${M.on?'■ Stop click':'▶ Start the click'}</button></div>
+  ${t.bpm?`<div class="pbar big"><i style="width:${Math.min(100,s.best/t.bpm*100)}%"></i><b style="left:${Math.min(100,s.bpm/t.bpm*100)}%"></b></div>`:''}
+  <div class="row"><button class="btn" type="button" data-a="tabtempo" data-d="4">Clean 3 times: +4</button><button class="btn" type="button" data-a="tabtempo" data-d="-4">Messy: −4</button></div>
+  <p class="small muted">Pick twice per click: once on the click and once halfway to the next. Set the dock to Eighths if you'd like a click on every pick.</p></section>`}
+function renderTab(t){const mine=!TABLIB.includes(t),s=tstate(t);let h=`<div><button class="btn" type="button" data-a="tabback">← All tabs</button></div>
+ <div><div class="eyebrow">${mine?'Your tab':esc(t.level)+' version'}${t.bpm?` · song tempo ${t.bpm} BPM`:''}</div><h1>${esc(t.t)}</h1>${t.a?`<p class="muted">${esc(t.a)}</p>`:''}</div>`+tempoPanel(t);
+ if(mine){h+=`<section class="panel"><div class="tab"><pre>${esc(t.text||'')}</pre></div></section>
+  <div class="row"><button class="btn" type="button" data-a="tabedit">Edit</button><button class="btn" type="button" data-a="tabdel">${tabConfirm===t.id?'Tap again to delete':'Delete'}</button></div>`}
+ else{const q=encodeURIComponent(t.t+' '+t.a);
+  h+=`<div class="row small"><span>Listen first:</span><a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify ↗</a><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube ↗</a>${t.song?`<button class="btn" type="button" data-a="tabsong" style="padding:2px 10px">Play along with the band</button>`:''}</div>
+  <details open><summary>How to play it</summary><div><ol class="steps">${t.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small">${esc(t.tuning)}</p>
+  <div class="art">${[...new Set(Object.values(t.sec).flatMap(x=>x.b.split(/[|\s]+/).filter(Boolean)))].map(c=>{const k=c==='G5'?'G5 (root on low E)':c==='C5'?'C5 (root on A)':c;return CH[k]?chordSVG(k).replace(`>${k}<`,`>${c}<`):''}).join('')}</div></div></details>
+  <section class="stack" style="gap:6px"><h2>Song order</h2><p class="small">${t.order.map(([n,x])=>`${esc(n)}${x>1?` ×${x}`:''}`).join(' → ')}</p></section>`;
+  Object.entries(t.sec).forEach(([n,sec])=>{const g=begSection(sec);h+=`<section class="stack" style="gap:8px"><div class="row between"><h2>${esc(n)}</h2>${sec.pm?'<span class="chip">Palm muted</span>':'<span class="chip">Let it ring</span>'}</div>${tabHTML(g.bars,g.labels,{bpm:s.bpm})}</section>`});
+  h+=`<p class="small muted" style="max-width:65ch">${esc(t.note)}</p>`}
+ document.getElementById('view').innerHTML=h}
+function renderTabForm(){const f=tabForm;document.getElementById('view').innerHTML=`<div><button class="btn" type="button" data-a="tabback">← All tabs</button></div>
+ <form class="panel" data-f="tabsave"><h1>${f.id?'Edit tab':'Add a tab'}</h1>
+ <label class="small" for="tf-t">Song</label><input type="text" id="tf-t" maxlength="60" value="${esc(f.t||'')}" placeholder="e.g. Seven Nation Army" autocomplete="off">
+ <label class="small" for="tf-a">Artist (optional)</label><input type="text" id="tf-a" maxlength="60" value="${esc(f.a||'')}" autocomplete="off">
+ <div class="row"><label class="small" for="tf-s">Start at</label><input type="number" id="tf-s" min="30" max="240" value="${f.start||60}"><span class="small muted">BPM · aim for</span><input type="number" id="tf-b" min="30" max="240" value="${f.bpm||''}" placeholder="song BPM" aria-label="Song tempo"></div>
+ <label class="small" for="tf-x">Tab (paste or type it, exactly as it appears)</label><textarea id="tf-x" rows="12" spellcheck="false">${esc(f.text||'')}</textarea>
+ <p class="err" id="tf-err" role="alert"></p><div><button class="btn primary" type="submit">Save tab</button></div></form>`}
+document.addEventListener('submit',ev=>{const f=ev.target;if(!(f.dataset&&f.dataset.f==='tabsave'))return;ev.preventDefault();
+ const v=id=>document.getElementById(id).value,t=v('tf-t').trim(),x=v('tf-x').replace(/\s+$/,''),s=Math.round(+v('tf-s')),b=Math.round(+v('tf-b'))||0;
+ if(!t){document.getElementById('tf-err').textContent='Give the tab a song name.';return}
+ if(!x.trim()){document.getElementById('tf-err').textContent='Paste or type the tab first.';return}
+ const id=tabForm.id||'mt-'+uid(),old=(st.mytabs||{})[id]||{};st.mytabs=st.mytabs||{};
+ st.mytabs[id]=Object.assign({},old,{id,t,a:v('tf-a').trim(),text:x,bpm:b>=30&&b<=240?b:0,start:s>=30&&s<=240?s:60,created:old.created||Date.now(),u:Date.now()});
+ if(!old.created)setT(id,{bpm:st.mytabs[id].start});else commit();tabForm=null;tabSel=id;toast2('Tab saved.');render();window.scrollTo(0,0)});
+function tabsClick(a,el){
+ if(a==='tabopen'){tabSel=el.dataset.id;tabConfirm=null;render();window.scrollTo(0,0);return true}
+ if(a==='tabback'){if(M.on)mStop();if(P.on)pStop();tabSel=null;tabForm=null;render();window.scrollTo(0,0);return true}
+ if(a==='tabnew'){tabForm={};render();window.scrollTo(0,0);return true}
+ if(a==='tabedit'){const t=tabById(tabSel);tabForm=Object.assign({},t);tabSel=null;render();return true}
+ if(a==='tabdel'){if(tabConfirm!==tabSel){tabConfirm=tabSel;render();return true}st.mytabs[tabSel]=Object.assign({},st.mytabs[tabSel],{del:true,u:Date.now()});commit();tabSel=null;tabConfirm=null;toast2('Tab deleted.');render();return true}
+ if(a==='tabclick'){const t=tabById(tabSel);if(M.on){mStop()}else{showBpm(tstate(t).bpm);mStart()}el.textContent=M.on?'■ Stop click':'▶ Start the click';return true}
+ if(a==='tabtempo'){const t=tabById(tabSel),s=tstate(t),d=+el.dataset.d,n=Math.min(240,Math.max(30,s.bpm+d));
+  setT(t.id,d>0?{bpm:n,best:Math.max(s.best,s.bpm),runs:s.runs+1}:{bpm:n});showBpm(n);if(P.on)pStop();renderTab(t);toast2(d>0?`Nice. ${s.bpm} BPM logged as clean; now try ${n}.`:`Down to ${n} BPM. Clean first, then speed.`);return true}
+ if(a==='tabsong'){if(M.on)mStop();playSel=el.closest('[data-a]')&&tabById(tabSel).song;view='play';render();window.scrollTo(0,0);return true}
+ return false}
+function render(){renderNav();renderBrand();if(showWho||(!me&&view!=='settings')){renderWho();return}({today:renderToday,chords:renderChords,lessons:renderLessons,play:renderPlay,tabs:renderTabs,settings:renderSettings,path:renderPath,riffs:renderRiffs,tests:renderTests,log:renderLog,why:renderWhy})[view]()}
 
 /* ---------- events ---------- */
 let t60=null,t60id=null;
 function confirmLeave(el,msg){if(curActive()&&!el.dataset.ok){el.dataset.ok=1;el.textContent=msg||'Tap again to leave this session';return false}return true}
 function openLesson(s,v){rebuildRun(s,v);view='today';try{history.replaceState(null,'','#today')}catch(e){}render();window.scrollTo(0,0)}
-document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='rmp'&&a!=='unlink'&&confirmRm){confirmRm=null}if(settingsClick(a,el))return;if(a==='tab')showWho=false;
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='rmp'&&a!=='unlink'&&confirmRm){confirmRm=null}if(settingsClick(a,el))return;if(tabsClick(a,el))return;if(a==='tab'&&el.dataset.k==='tabs'){tabSel=null;tabForm=null}if(a==='tab')showWho=false;
  if(a==='tab'){view=el.dataset.k;try{history.replaceState(null,'','#'+view)}catch(e){}render();window.scrollTo(0,0)}
  if(a==='openStage'||a==='lessonsAt'){view='lessons';lq='';lf='all';render();const t=document.getElementById('ls'+el.dataset.i);t&&t.scrollIntoView({block:'start'})}
  if(a==='go'){ctx();goBlock()}
