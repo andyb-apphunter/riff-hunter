@@ -318,8 +318,16 @@ const RIFFS=[
  {id:'stairwell',stac:1,name:'Stairwell',stage:7,tone:'Crunch',bpm:60,goal:110,tip:'Release finger pressure on the rests so the chord stops dead. Keep the barre shape as you slide between frets.',bars:[`${am} ${am} . ${am} . . ${am} .`,`${f1} ${f1} . ${f1} . . ${f1} .`,`${c8} ${c8} . ${c8} . . ${c8} .`,`${g3} ${g3} . ${g3} . . ${g3} .`],labels:['Am (fret 5)','F (fret 1)','C (fret 8)','G (fret 3)']},
  {id:'longway',stac:1,name:'Long Way Round',stage:8,tone:'Crunch',bpm:60,goal:108,tip:'Mixes both barre shapes. Mute low E with the tip of your 1st finger on the A-root chords.',bars:[`${bm} ${bm} . ${bm} . ${bm} ${bm} .`,`${g3} ${g3} . ${g3} . ${g3} ${g3} .`,`${d5} ${d5} . ${d5} . ${d5} ${d5} .`,`${a5} ${a5} . ${a5} . ${a5} ${a5} .`],labels:['Bm','G','D','A']},
  {id:'lasttrain',name:'Last Train',stage:9,tone:'Lead or crunch with some delay',bpm:60,goal:88,tip:'"b" is a full bend up one tone. "~" is vibrato: let that note sing for its full length.',bars:['2:5 2:8 3:7b . 3:5 4:7~ . .','4:5 4:7 3:5 3:7 2:5 2:8 2:5~ .','1:5 2:8 2:5 3:7b . 3:5 4:7 .','4:5 5:7 5:5 6:8 6:5 5:7~ . .']}
+,
+ {id:'pd-twinkle',classic:1,name:'Twinkle, Twinkle, Little Star (traditional)',stage:0,tone:'Clean',bpm:60,goal:100,tip:'All on the top two strings. Quarter notes with a held note at the end of each line. Pick down on every note.',bars:['2:1 . 2:1 . 1:3 . 1:3 .','1:5 . 1:5 . 1:3 . . .','1:1 . 1:1 . 1:0 . 1:0 .','2:3 . 2:3 . 2:1 . . .']},
+ {id:'pd-odetojoy',classic:1,name:'Ode to Joy (Beethoven, 1824)',stage:0,tone:'Clean',bpm:60,goal:110,tip:'Smooth and even. The last bar is a long note, a short note, then a held note: count it out.',bars:['1:0 . 1:0 . 1:1 . 1:3 .','1:3 . 1:1 . 1:0 . 2:3 .','2:1 . 2:1 . 2:3 . 1:0 .','1:0 . . 2:3 2:3 . . .']},
+ {id:'pd-jingle',classic:1,name:'Jingle Bells (Pierpont, 1857)',stage:1,tone:'Clean',bpm:60,goal:120,tip:'A bright one for December. Keep the repeated notes short and bouncy, and land the long notes cleanly.',bars:['1:0 . 1:0 . 1:0 . . .','1:0 . 1:0 . 1:0 . . .','1:0 . 1:3 . 2:1 . . 2:3','1:0 . . . . . . .','1:1 . 1:1 . 1:1 . . 1:1','1:1 . 1:0 . 1:0 . 1:0 1:0','1:0 . 2:3 . 2:3 . 1:0 .','2:3 . . . 1:3 . . .']},
+ {id:'pd-saints',classic:1,name:'When the Saints Go Marching In (traditional)',stage:1,tone:'Clean or light crunch',bpm:60,goal:120,tip:'Each line starts on the third beat. Count "1, 2," then play. Fret the G with your ring finger and keep it ringing for the whole bar.',bars:['. . . . 5:3 . 4:2 .','4:3 . 3:0 . . . . .','. . . . 5:3 . 4:2 .','4:3 . 3:0 . . . . .','. . . . 5:3 . 4:2 .','4:3 . 3:0 . 4:2 . 5:3 .','4:2 . 4:0 . . . . .']},
+ {id:'pd-mountainking',classic:1,name:'In the Hall of the Mountain King (Grieg, 1875)',stage:3,tone:'Crunch',bpm:60,goal:132,tip:'Low strings, palm resting lightly near the bridge. Start slow and creeping, then speed it up each time through, like the piece does.',bars:['6:0 6:2 6:3 5:0 5:2 6:3 5:2 .','5:1 6:2 5:1 . 5:0 6:1 5:0 .','6:0 6:2 6:3 5:0 5:2 6:3 5:2 4:2','4:1 5:2 6:3 5:2 4:1 . . .']}
 ];
-const riffById=id=>RIFFS.find(r=>r.id===id);
+/* Your own riffs (any song you're learning) join the bank and the rotation. */
+const allRiffs=()=>{let c=[];try{c=(st&&st.custom)||[]}catch(e){}return RIFFS.concat(c.map(x=>({id:x.id,own:1,custom:1,name:x.name,stage:0,tone:'Your choice',bpm:x.bpm||60})))};
+const riffById=id=>allRiffs().find(r=>r.id===id);
 
 /* ---------- drills ---------- */
 const tabArt=(bars,labels)=>({tab:bars,labels});
@@ -440,7 +448,12 @@ window.APP={S,T,RIFFS,CH};
 
 /* ---------- state ---------- */
 /* ---------- storage: players, device copy, and sync (Claude account inside Claude, private GitHub Gist when installed) ---------- */
-const APP='Riff Hunter',VERSION='1.1.0';
+const APP='Riff Hunter',VERSION='1.2.0';
+/* Hunter Core: finishing a practice session ticks your Guitar habit in Calm Hunter (main player only). */
+let HC=null;
+import('https://andyb-apphunter.github.io/hunter-core/core.js').then(m=>m.Hunter.start({app:'riff',name:'Riff Hunter',version:VERSION})).then(h=>{HC=h}).catch(()=>{});
+function tickCalm(){if(!HC||!HC.user||HC.access!=='invited')return;const ps=players();if(ps.length>1&&me&&ps[0].id!==me)return;
+ const mins=run.t0?Math.max(1,Math.min(180,Math.round((Date.now()-run.t0)/60000))):undefined;HC.tick('Guitar',mins?{minutes:mins}:{})}
 const LSD='riffhunter.data.v2',LSG='riffhunter.sync.v1',LSME='riffhunter.player.v1',LEGACY='fretline-v1',GFILE='riff-hunter.json',LEGACY_ID='p-first';
 const CHANGES=[['1.1.0','9 Dec 2026',['Tabs page: practise songs against the metronome, with your tempo saved for each one','First beginner tab: Welcome to Paradise (Green Day), also added to Play along','Add your own tabs and track your tempo on them']],['1.0.1','14 Nov 2026',['Settings button always visible at the top','Make next up: choose which lesson comes next, and lessons carry on in order from there','Redos no longer change which lesson is next']],['1.0.0','13 Nov 2026',['Renamed from Fretline to Riff Hunter, in the Hunter look','Players: each person gets their own progress, tests, tempos and songs','Installable: put it on GitHub Pages, install it on a phone or laptop, and it works offline','Share between devices through a private GitHub Gist, with a setup link','Backup: copy and paste, or save and load a file']],
  ['0.7','8 Nov 2026',['Play along: 12 songs with a backing band and a tempo ladder','Chord chart with tap-to-hear']],
@@ -626,7 +639,7 @@ function lessonText(s,v){return [code(s,v),LN[s][v],S[s].name,...S[s].v[v].flatM
 /* ---------- session runner ---------- */
 const run={i:0,blocks:[],left:0,running:false,ready:0,hold:false,warned:false,started:false,done:false,cur:null,wake:null,s:0,v:0,replay:false,startBpm:{},anim:false,prev:-1};
 const REDUCE=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-function pickRiff(s){const top=Math.max(s,st.stage);const pool=RIFFS.filter(r=>r.stage<=top);return pool[st.log.length%pool.length]}
+function pickRiff(s){const top=Math.max(s,st.stage);const pool=allRiffs().filter(r=>r.stage<=top);return pool[st.log.length%pool.length]}
 function keyOf(b){return b.riffSlot||b.riffId?'riff-'+(b._riff||{}).id:b.key}
 function curActive(){return run.started&&!run.done}
 function rebuildRun(s,v){const nx=nextVariant(st.stage);
@@ -637,10 +650,10 @@ function rebuildRun(s,v){const nx=nextVariant(st.stage);
  run.cur=run.blocks[0];run.left=run.cur.secs;if(M.on)mStop();if(run.cur.bpm)showBpm(workBpm(run.cur))}
 function workBpm(b){return st.bpm[keyOf(b)]||b.bpm}
 function loadBlock(i){run.i=i;run.cur=run.blocks[i];run.left=run.cur.secs;run.warned=false;run.anim=true;if(M.on)mStop();if(run.cur.bpm)showBpm(workBpm(run.cur))}
-function goBlock(){run.started=true;run.running=true;run.ready=0;run.hold=false;requestWake();const b=run.cur;
+function goBlock(){if(!run.started)run.t0=Date.now();run.started=true;run.running=true;run.ready=0;run.hold=false;requestWake();const b=run.cur;
  if(b.bpm){const k=keyOf(b);if(run.startBpm[k]==null)run.startBpm[k]=workBpm(b);showBpm(workBpm(b));if(!M.on)mStart()}renderToday()}
 function changeover(){chime();run.running=false;run.prev=run.i;loadBlock(run.i+1);run.ready=10;run.hold=false;renderToday();showPanel()}
-function endSession(){chime();Object.assign(run,{running:false,done:true,started:true,ready:0,hold:false,anim:true});if(M.on)mStop();dropWake();renderToday();showPanel()}
+function endSession(){try{tickCalm()}catch(e){}chime();Object.assign(run,{running:false,done:true,started:true,ready:0,hold:false,anim:true});if(M.on)mStop();dropWake();renderToday();showPanel()}
 function showPanel(){if(view!=='today')return;const p=document.getElementById('blk');if(!p)return;const r=p.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.45)p.scrollIntoView({block:'start',behavior:REDUCE?'auto':'smooth'})}
 async function requestWake(){try{if(navigator.wakeLock&&!run.wake)run.wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function dropWake(){try{run.wake&&run.wake.release()}catch(e){}run.wake=null}
@@ -767,9 +780,18 @@ function renderPath(){const total=S.reduce((a,s)=>a+s.min,0);let h=`<div><h1>The
   <div class="row"><button class="btn" type="button" data-a="lessonsAt" data-i="${i}">Open these lessons</button>${cur?'':`<button class="btn" type="button" data-a="jump" data-i="${i}">Make this my stage</button>`}</div></div></section>`});
  document.getElementById('view').innerHTML=h}
 function renderRiffs(){let h=`<div><h1>Riffs</h1><p class="muted" style="max-width:65ch;margin-top:6px">Riff time rotates through everything you have unlocked. Set the metronome slow and earn each speed. Later riffs open up when you reach their stage.</p></div>`;
- h+=`<h2>Your three</h2><div class="card-grid">${RIFFS.filter(r=>r.own).map(r=>{const o=st.own[r.id]||{};const bpm=st.bpm['riff-'+r.id]||r.bpm;return `<div class="panel"><h3>${esc(r.name)}</h3><div class="row"><label class="small" for="b-${r.id}">Clean at</label><input id="b-${r.id}" type="number" min="30" max="240" value="${bpm}" data-a="ownbpm" data-id="${r.id}"><span class="small muted">BPM</span></div><label class="small" for="t-${r.id}">Your tab (paste what you use)</label><textarea id="t-${r.id}" data-a="owntab" data-id="${r.id}" spellcheck="false" placeholder="Paste or type your tab here">${esc(o.tab||'')}</textarea></div>`}).join('')}</div>`;
+ h+=`<h2>Your riffs</h2><p class="small muted" style="max-width:65ch">Add any riff you're learning. Paste the tab you use, set the speed you can play it cleanly, and it joins your practice rotation.</p>
+ <div class="panel"><div class="row"><input id="newriff" type="text" maxlength="80" placeholder="e.g. Seven Nation Army (intro)" aria-label="Riff name" style="flex:1;min-width:180px"><button class="btn" type="button" data-a="addriff">Add riff</button></div>
+ <p class="small muted">Amp settings for your songs: <a href="https://claude.ai/artifact/Y63SP3bTcJaoh7oQ2Q5sxy" target="_blank" rel="noopener">Katana:GO song tones</a>.</p>
+ <p class="small muted">Need the tab? <a id="findtab" href="https://www.songsterr.com/" target="_blank" rel="noopener">Search Songsterr</a> for the song, then paste the part you want into the riff's box.</p></div>
+ <div class="card-grid">${allRiffs().filter(r=>r.own).map(r=>{const o=st.own[r.id]||{};const bpm=st.bpm['riff-'+r.id]||r.bpm;return `<div class="panel"><h3>${esc(r.name)}</h3><div class="row"><label class="small" for="b-${r.id}">Clean at</label><input id="b-${r.id}" type="number" min="30" max="240" value="${bpm}" data-a="ownbpm" data-id="${r.id}"><span class="small muted">BPM</span></div><label class="small" for="t-${r.id}">Your tab (paste what you use)</label><textarea id="t-${r.id}" data-a="owntab" data-id="${r.id}" spellcheck="false" placeholder="Paste or type your tab here">${esc(o.tab||'')}</textarea>${r.custom?`<div class="row"><a class="btn" href="https://www.songsterr.com/?pattern=${encodeURIComponent(r.name.replace(/\(.*\)/,'').trim())}" target="_blank" rel="noopener">Find tab</a><button class="btn" type="button" data-a="rmriff" data-id="${r.id}">Remove</button></div>`:''}</div>`}).join('')}</div>`;
+ h+=`<h2>Well-known tunes</h2><p class="small muted" style="max-width:65ch">Famous melodies that are free to use, written out in full with playback.</p>`;
+ RIFFS.filter(r=>r.classic).forEach(r=>{const open=r.stage<=st.stage;const bpm=st.bpm['riff-'+r.id]||r.bpm;
+  h+=`<section class="panel"><div class="row between"><h3>${esc(r.name)}</h3><span class="pill ${open?'good':'todo'}">${open?'Open':`Stage ${r.stage+1}`}</span></div>
+  <div class="row"><span class="chip">${esc(r.tone)}</span><span class="chip">Now ${bpm} BPM · aim ${r.goal}</span><button class="btn" type="button" data-a="setm" data-v="${bpm}">Set metronome</button></div>
+  <p class="small muted" style="max-width:65ch">${esc(r.tip)}</p>${tabHTML(r.bars,r.labels,{bpm:st.bpm['riff-'+r.id]||r.bpm,stac:r.stac})}</section>`});
  h+=`<h2>Written for this plan</h2>`;
- RIFFS.filter(r=>!r.own).forEach(r=>{const open=r.stage<=st.stage;const bpm=st.bpm['riff-'+r.id]||r.bpm;
+ RIFFS.filter(r=>!r.own&&!r.classic).forEach(r=>{const open=r.stage<=st.stage;const bpm=st.bpm['riff-'+r.id]||r.bpm;
   h+=`<section class="panel"><div class="row between"><h3>${esc(r.name)}</h3><span class="pill ${open?'good':'todo'}">${open?'Open':`Stage ${r.stage+1}`}</span></div>
   <div class="row"><span class="chip">${esc(r.tone)}</span><span class="chip">Now ${bpm} BPM · aim ${r.goal}</span><button class="btn" type="button" data-a="setm" data-v="${bpm}">Set metronome</button></div>
   <p class="small muted" style="max-width:65ch">${esc(r.tip)}</p>${tabHTML(r.bars,r.labels,{bpm:st.bpm['riff-'+r.id]||r.bpm,stac:r.stac})}</section>`});
@@ -1135,7 +1157,9 @@ function render(){renderNav();renderBrand();if(showWho||(!me&&view!=='settings')
 let t60=null,t60id=null;
 function confirmLeave(el,msg){if(curActive()&&!el.dataset.ok){el.dataset.ok=1;el.textContent=msg||'Tap again to leave this session';return false}return true}
 function openLesson(s,v){rebuildRun(s,v);view='today';try{history.replaceState(null,'','#today')}catch(e){}render();window.scrollTo(0,0)}
-document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='rmp'&&a!=='unlink'&&confirmRm){confirmRm=null}if(settingsClick(a,el))return;if(tabsClick(a,el))return;if(a==='tab'&&el.dataset.k==='tabs'){tabSel=null;tabForm=null}if(a==='tab')showWho=false;
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+ if(a==='addriff'){const i=document.getElementById('newriff'),n=(i&&i.value||'').trim();if(!n){i&&i.focus();return}st.custom=st.custom||[];st.custom.push({id:'my-'+uid(),name:n,bpm:60});commit();render();return}
+ if(a==='rmriff'){if(!confirm('Remove this riff and its tab?'))return;st.custom=(st.custom||[]).filter(c=>c.id!==el.dataset.id);delete st.own[el.dataset.id];commit();render();return}if(a!=='rmp'&&a!=='unlink'&&confirmRm){confirmRm=null}if(settingsClick(a,el))return;if(tabsClick(a,el))return;if(a==='tab'&&el.dataset.k==='tabs'){tabSel=null;tabForm=null}if(a==='tab')showWho=false;
  if(a==='tab'){view=el.dataset.k;try{history.replaceState(null,'','#'+view)}catch(e){}render();window.scrollTo(0,0)}
  if(a==='openStage'||a==='lessonsAt'){view='lessons';lq='';lf='all';render();const t=document.getElementById('ls'+el.dataset.i);t&&t.scrollIntoView({block:'start'})}
  if(a==='go'){ctx();goBlock()}
@@ -1184,6 +1208,7 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if
 document.addEventListener('submit',ev=>{const f=ev.target;if(f.dataset&&f.dataset.f==='tsave'){ev.preventDefault();saveTest(f.dataset.id)}});
 document.addEventListener('input',ev=>{if(ev.target.id==='lq'){lq=ev.target.value;renderLessonList()}});
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.l&&d.open&&!d.dataset.filled)fillLesson(d)},true);
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='newriff'){const a=document.getElementById('findtab');if(a)a.href='https://www.songsterr.com/?pattern='+encodeURIComponent(ev.target.value.trim())}});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.id==='bcapo'){BD.capoOn=el.checked}const a=el.dataset&&el.dataset.a;
  if(a==='ownbpm'){st.bpm['riff-'+el.dataset.id]=+el.value;commit()}
  if(a==='owntab'){(st.own[el.dataset.id]=st.own[el.dataset.id]||{}).tab=el.value;commit()}
